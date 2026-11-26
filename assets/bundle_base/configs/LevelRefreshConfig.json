@@ -1,0 +1,36 @@
+{
+  "version": "1.3.0",
+  "unlocks": [
+    { "tier": "T1", "unlockedPassengers": ["p01_worker", "p02_drunk", "p03_elder", "p04_parent", "p05_newmom", "p09_pet", "p10_tourist", "p11_mover", "p12_nightowl"] },
+    { "tier": "T2", "unlockedPassengers": ["p01_worker", "p02_drunk", "p03_elder", "p04_parent", "p05_newmom", "p07_bride", "p08_actor", "p09_pet", "p10_tourist", "p11_mover", "p12_nightowl"] },
+    { "tier": "T3", "unlockedPassengers": ["p01_worker", "p02_drunk", "p03_elder", "p04_parent", "p05_newmom", "p06_boss", "p07_bride", "p08_actor", "p09_pet", "p10_tourist", "p11_mover", "p12_nightowl"] },
+    { "tier": "T4", "unlockedPassengers": ["p01_worker", "p02_drunk", "p03_elder", "p04_parent", "p05_newmom", "p06_boss", "p07_bride", "p08_actor", "p09_pet", "p10_tourist", "p11_mover", "p12_nightowl"] }
+  ],
+  "mvpSubset": {
+    "passengers": ["p01_worker", "p02_drunk", "p03_elder", "p04_parent", "p10_tourist", "p11_mover"]
+  },
+  "districtWeights": {
+    "day": {
+      "residential": 20,
+      "cbd": 18,
+      "commercial": 18,
+      "hospital": 12,
+      "station": 12,
+      "school": 10,
+      "urban_village": 10,
+      "market": 10,
+      "bar_street": 0
+    },
+    "night": {
+      "bar_street": 30,
+      "cbd": 25,
+      "commercial": 20,
+      "residential": 15,
+      "station": 10,
+      "hospital": 5,
+      "urban_village": 5,
+      "school": 0,
+      "market": 0
+    }
+  }
+}

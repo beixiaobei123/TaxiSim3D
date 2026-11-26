@@ -1,0 +1,52 @@
+{
+  "version": "1.3.0",
+  "orderTypes": [
+    {
+      "type": "normal",
+      "label": "普通单",
+      "weight": 55,
+      "fareMultiplier": 1.0,
+      "onTimeBonus": 0,
+      "countdownScale": 1.2
+    },
+    {
+      "type": "rush",
+      "label": "加急单",
+      "weight": 25,
+      "fareMultiplier": 1.6,
+      "onTimeBonus": 15,
+      "countdownScale": 0.85
+    },
+    {
+      "type": "mystery",
+      "label": "神秘单",
+      "weight": 20,
+      "fareMultiplierMin": 0.8,
+      "fareMultiplierMax": 3.0,
+      "onTimeBonus": 0,
+      "countdownScale": 1.1
+    }
+  ],
+  "timing": {
+    "idleWaitMinSec": 2.0,
+    "idleWaitMaxSec": 3.0,
+    "selectCountdownSec": 8.0,
+    "selectShakeLastSec": 3.0,
+    "cardsMin": 2,
+    "cardsMax": 3,
+    "pickupSpeedLimit": 5.0,
+    "pickupBaseSec": 22.0,
+    "pickupSecPer100m": 8.0,
+    "recommendedSpeedMps": 16.0,
+    "cancelDisplaySec": 2.0,
+    "cancelCompensation": 0
+  },
+  "rules": {
+    "consecutiveRejectGuarantee": 3,
+    "passengerCooldownOrders": 10,
+    "odPairCooldownOrders": 5,
+    "mysteryPriorityPassengers": ["p07_bride", "p06_boss"],
+    "tutorialPassengerId": "p01_worker",
+    "tutorialCountdownScale": 1.4
+  }
+}

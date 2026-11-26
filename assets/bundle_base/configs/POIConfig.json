@@ -1,0 +1,105 @@
+{
+  "version": "1.3.0",
+  "cities": {
+    "mvp": {
+      "blockGrid": 2,
+      "nodeGrid": 3,
+      "blockSize": 70,
+      "roadWidth": 18,
+      "shortcutIds": ["sc_park_mvp"]
+    },
+    "full": {
+      "blockGrid": 4,
+      "nodeGrid": 5,
+      "blockSize": 70,
+      "roadWidth": 18,
+      "shortcutIds": ["sc_park", "sc_mall_alley", "sc_market_lane"]
+    }
+  },
+  "districts": [
+    { "id": "residential", "name": "居民区", "color": "#81C784" },
+    { "id": "urban_village", "name": "城中村风貌区", "color": "#FFB74D" },
+    { "id": "cbd", "name": "CBD写字楼区", "color": "#64B5F6" },
+    { "id": "commercial", "name": "商业步行街", "color": "#F06292" },
+    { "id": "hospital", "name": "中心医院", "color": "#E57373" },
+    { "id": "station", "name": "星城高铁站", "color": "#4DB6AC" },
+    { "id": "market", "name": "青石菜市场", "color": "#DCE775" },
+    { "id": "school", "name": "实验小学", "color": "#FFF176", "strictSpeedLimit": 12 },
+    { "id": "bar_street", "name": "霓虹酒吧街", "color": "#BA68C8" }
+  ],
+  "shortcuts": [
+    {
+      "id": "sc_park_mvp",
+      "name": "银杏公园近路",
+      "mode": "mvp",
+      "fromNode": "n_0_1",
+      "toNode": "n_1_2",
+      "waypoints": [
+        { "x": -70, "z": 0 },
+        { "x": -35, "z": 35 },
+        { "x": 0, "z": 70 }
+      ]
+    },
+    {
+      "id": "sc_park",
+      "name": "中央公园穿行小道",
+      "mode": "full",
+      "fromNode": "n_1_1",
+      "toNode": "n_2_2",
+      "waypoints": [
+        { "x": -70, "z": -70 },
+        { "x": -35, "z": -35 },
+        { "x": 0, "z": 0 }
+      ]
+    },
+    {
+      "id": "sc_mall_alley",
+      "name": "商场后巷捷径",
+      "mode": "full",
+      "fromNode": "n_2_1",
+      "toNode": "n_3_2",
+      "waypoints": [
+        { "x": 0, "z": -70 },
+        { "x": 35, "z": -35 },
+        { "x": 70, "z": 0 }
+      ]
+    },
+    {
+      "id": "sc_market_lane",
+      "name": "菜场东侧便道",
+      "mode": "full",
+      "fromNode": "n_1_2",
+      "toNode": "n_2_3",
+      "waypoints": [
+        { "x": -70, "z": 0 },
+        { "x": -35, "z": 35 },
+        { "x": 0, "z": 70 }
+      ]
+    }
+  ],
+  "pois": [
+    { "id": "poi_res_01", "name": "银杏里小区东门", "district": "residential", "type": "passenger", "x": -64, "z": -35, "mvp": true, "nearestNode": "n_0_1" },
+    { "id": "poi_res_02", "name": "桂花苑南口", "district": "residential", "type": "passenger", "x": -35, "z": -64, "mvp": true, "nearestNode": "n_1_0" },
+    { "id": "poi_cbd_01", "name": "云栖中心写字楼", "district": "cbd", "type": "passenger", "x": 6, "z": 35, "mvp": true, "nearestNode": "n_1_1" },
+    { "id": "poi_cbd_02", "name": "天际大厦B座", "district": "cbd", "type": "passenger", "x": 35, "z": 6, "mvp": true, "nearestNode": "n_1_1" },
+    { "id": "poi_com_01", "name": "星光步行街北口", "district": "commercial", "type": "passenger", "x": 64, "z": 35, "mvp": true, "nearestNode": "n_2_1" },
+    { "id": "poi_bar_01", "name": "霓虹酒吧街西口", "district": "bar_street", "type": "passenger", "x": 35, "z": 64, "mvp": true, "nearestNode": "n_1_2" },
+    { "id": "poi_hosp_01", "name": "仁济中心医院急诊", "district": "hospital", "type": "passenger", "x": -6, "z": -35, "mvp": true, "nearestNode": "n_1_1", "strictZone": true },
+    { "id": "poi_sta_01", "name": "星城东站落客区", "district": "station", "type": "passenger", "x": -35, "z": 64, "mvp": true, "nearestNode": "n_1_2" },
+    { "id": "poi_sch_01", "name": "梧桐实验小学门口", "district": "school", "type": "passenger", "x": -64, "z": 35, "mvp": false, "nearestNode": "n_0_2", "strictZone": true },
+    { "id": "poi_mkt_01", "name": "青石早市南门", "district": "market", "type": "passenger", "x": 35, "z": -64, "mvp": false, "nearestNode": "n_2_0" },
+    { "id": "poi_uv_01", "name": "翠竹巷老街口", "district": "urban_village", "type": "passenger", "x": -134, "z": -105, "mvp": false, "nearestNode": "n_0_0" },
+    { "id": "poi_uv_02", "name": "红砖厂生活区", "district": "urban_village", "type": "passenger", "x": -105, "z": -134, "mvp": false, "nearestNode": "n_0_0" },
+    { "id": "poi_cbd_03", "name": "金融谷国际广场", "district": "cbd", "type": "passenger", "x": 105, "z": 6, "mvp": false, "nearestNode": "n_3_2" },
+    { "id": "poi_com_02", "name": "新天地购物中心", "district": "commercial", "type": "passenger", "x": 134, "z": 105, "mvp": false, "nearestNode": "n_4_3" },
+    { "id": "poi_sta_02", "name": "星城长途客运站", "district": "station", "type": "passenger", "x": -105, "z": 134, "mvp": false, "nearestNode": "n_1_4" },
+    { "id": "poi_bar_02", "name": "琥珀巷清吧一条街", "district": "bar_street", "type": "passenger", "x": 105, "z": -134, "mvp": false, "nearestNode": "n_3_0" },
+    { "id": "poi_landmark_01", "name": "望江钟楼地标", "district": "commercial", "type": "landmark", "x": 6, "z": 48, "mvp": true, "nearestNode": "n_1_2" },
+    { "id": "poi_landmark_02", "name": "银杏生态公园", "district": "residential", "type": "landmark", "x": -35, "z": 6, "mvp": true, "nearestNode": "n_1_1" },
+    { "id": "poi_landmark_03", "name": "城市美术馆广场", "district": "cbd", "type": "landmark", "x": 76, "z": 35, "mvp": false, "nearestNode": "n_3_2" },
+    { "id": "poi_charge_01", "name": "北区快充站", "district": "cbd", "type": "charge", "x": 6, "z": 58, "mvp": true, "nearestNode": "n_1_2" },
+    { "id": "poi_charge_02", "name": "南区超充站", "district": "urban_village", "type": "charge", "x": -58, "z": -64, "mvp": true, "nearestNode": "n_0_0" },
+    { "id": "poi_wash_01", "name": "泡泡自助洗车坊", "district": "commercial", "type": "wash", "x": 58, "z": -6, "mvp": true, "nearestNode": "n_2_1" },
+    { "id": "poi_repair_01", "name": "老周快速修车铺", "district": "urban_village", "type": "repair", "x": -58, "z": 6, "mvp": true, "nearestNode": "n_0_1" }
+  ]
+}
