@@ -121,6 +121,34 @@ export class CarController extends Component {
     return Math.max(this.touchBrake, this.keyBrake) > 0.05 || this.popupSlowStop;
   }
 
+  get isReversing(): boolean {
+    return this.state.isReversing;
+  }
+
+  get wheelSteerDeg(): number {
+    return this.state.wheelSteerDeg;
+  }
+
+  get bodyRollDeg(): number {
+    return this.state.bodyRollDeg;
+  }
+
+  get bodyPitchDeg(): number {
+    return this.state.bodyPitchDeg;
+  }
+
+  setFirstPersonVisual(isFirstPerson: boolean): void {
+    if (!this.carBody) return;
+    for (const child of this.carBody.children) {
+      if (child.name === 'NavArrow') {
+        child.setPosition(0, isFirstPerson ? 2.05 : 2.25, isFirstPerson ? -3.4 : 0);
+        child.setScale(isFirstPerson ? 0.65 : 1.0, isFirstPerson ? 0.65 : 1.0, isFirstPerson ? 0.65 : 1.0);
+        continue;
+      }
+      child.active = !isFirstPerson;
+    }
+  }
+
   onLoad(): void {
     this.boxCollider = this.getComponent(BoxCollider);
     if (this.boxCollider) {
@@ -415,6 +443,12 @@ export class CarController extends Component {
       case KeyCode.KEY_D:
       case KeyCode.ARROW_RIGHT:
         this.keyRight = 1;
+        break;
+      case KeyCode.KEY_V:
+        EventMgr.emit('camera:toggle_view', undefined);
+        break;
+      case KeyCode.KEY_H:
+        AudioMgr.playSfx('horn');
         break;
     }
   }

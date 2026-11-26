@@ -1,14 +1,14 @@
 import { _decorator, Camera, Component, Node, Vec3 } from 'cc';
+import { EventMgr } from '../core/EventMgr';
 import { CarController } from './CarController';
 import { expDampFactor } from './CarPhysicsMath';
 
 const { ccclass, property } = _decorator;
 
+export type CameraViewMode = 'third' | 'first';
+
 /**
- * 横屏第三人称跟随相机（第 1.4 & 4.4 节）：
- * - Vec3 阻尼跟随 + 0.15s 级转弯延迟感
- * - FOV 55 随速拉升至 68
- * - 视野覆盖前方约 60 米与左右车道
+ * 车载跟随相机（支持第三人称俯瞰追尾 + 第一人称驾驶舱视角一键切换）
  */
 @ccclass('FollowCamera')
 export class FollowCamera extends Component {
@@ -34,11 +34,16 @@ export class FollowCamera extends Component {
   private carCtrl: CarController | null = null;
   private smoothedYawDeg = 0;
   private initialized = false;
+  private viewMode: CameraViewMode = 'third';
 
   // Pre-allocated scratch vectors
   private readonly desiredPos = new Vec3();
   private readonly currentPos = new Vec3();
   private readonly lookAtPos = new Vec3();
+
+  get currentViewMode(): CameraViewMode {
+    return this.viewMode;
+  }
 
   onLoad(): void {
     this.cam = this.getComponent(Camera);
@@ -47,6 +52,26 @@ export class FollowCamera extends Component {
       this.cam.near = 0.8;
       this.cam.far = 150;
     }
+    EventMgr.on('camera:toggle_view', () => {
+      this.toggleViewMode();
+    });
+  }
+
+  setViewMode(mode: CameraViewMode): void {
+    if (this.viewMode === mode) return;
+    this.viewMode = mode;
+    this.initialized = false;
+    if (this.cam) {
+      this.cam.near = mode === 'first' ? 0.25 : 0.8;
+    }
+    this.carCtrl?.setFirstPersonVisual(mode === 'first');
+    EventMgr.emit('camera:view_mode_changed', { mode });
+  }
+
+  toggleViewMode(): CameraViewMode {
+    const next: CameraViewMode = this.viewMode === 'third' ? 'first' : 'third';
+    this.setViewMode(next);
+    return next;
   }
 
   bindTarget(carNode: Node): void {
@@ -54,6 +79,7 @@ export class FollowCamera extends Component {
     this.carCtrl = carNode.getComponent(CarController);
     this.smoothedYawDeg = this.carCtrl ? this.carCtrl.yawDeg : 0;
     this.initialized = false;
+    this.carCtrl?.setFirstPersonVisual(this.viewMode === 'first');
   }
 
   lateUpdate(dt: number): void {
@@ -64,6 +90,40 @@ export class FollowCamera extends Component {
 
     const targetYaw = this.carCtrl ? this.carCtrl.yawDeg : 0;
     const speed = this.carCtrl ? Math.abs(this.carCtrl.currentSpeed) : 0;
+    const tp = this.target.worldPosition;
+
+    if (this.viewMode === 'first') {
+      // 第一人称驾驶位视角：位于前排主驾位置，视野贴近真实挡风玻璃与前路
+      this.smoothedYawDeg = targetYaw;
+      const rad = (targetYaw * Math.PI) / 180;
+      const fwdX = -Math.sin(rad);
+      const fwdZ = -Math.cos(rad);
+      const rightX = Math.cos(rad);
+      const rightZ = -Math.sin(rad);
+      const seatRightOffset = -0.22;
+      const pitchDip = this.carCtrl ? this.carCtrl.bodyPitchDeg * 0.04 : 0;
+
+      this.desiredPos.set(
+        tp.x + rightX * seatRightOffset - fwdX * 0.05,
+        tp.y + 1.24 - pitchDip * 0.25,
+        tp.z + rightZ * seatRightOffset - fwdZ * 0.05
+      );
+      this.node.setPosition(this.desiredPos);
+
+      this.lookAtPos.set(
+        this.desiredPos.x + fwdX * 32,
+        1.15 - pitchDip,
+        this.desiredPos.z + fwdZ * 32
+      );
+      this.node.lookAt(this.lookAtPos);
+
+      if (this.cam) {
+        const speedT = Math.min(1, speed / 30);
+        const targetFov = 62 + 10 * speedT;
+        this.cam.fov += (targetFov - this.cam.fov) * expDampFactor(6.0, dt);
+      }
+      return;
+    }
 
     if (!this.initialized) {
       this.smoothedYawDeg = targetYaw;
@@ -78,7 +138,6 @@ export class FollowCamera extends Component {
     const rad = (this.smoothedYawDeg * Math.PI) / 180;
     const fwdX = -Math.sin(rad);
     const fwdZ = -Math.cos(rad);
-    const tp = this.target.worldPosition;
 
     this.desiredPos.set(
       tp.x - fwdX * this.followDistance,

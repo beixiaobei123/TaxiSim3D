@@ -52,6 +52,8 @@ export interface GameEventMap {
   'ui:toast': { message: string; isError?: boolean };
   'traffic:pedestrian_bubble': { text: string };
   'order:voice_subtitle': { text: string };
+  'camera:toggle_view': undefined;
+  'camera:view_mode_changed': { mode: 'third' | 'first' };
   'time:slot_changed': { isNight: boolean; orderIndexInDay: number };
 }
 

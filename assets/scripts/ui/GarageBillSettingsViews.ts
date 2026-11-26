@@ -42,6 +42,7 @@ export class GarageBillSettingsViews {
   public settingsRoot!: Node;
   private settingsCard!: Node;
   private settingsContent!: Node;
+  private isFirstPersonView = false;
 
   constructor(
     parent: Node,
@@ -503,6 +504,12 @@ export class GarageBillSettingsViews {
 
     this.settingsContent = createUINode('SettingsContent', card);
     this.settingsRoot.active = false;
+    EventMgr.on('camera:view_mode_changed', (ev) => {
+      this.isFirstPersonView = ev.mode === 'first';
+      if (this.settingsRoot.active) {
+        this.refreshSettings();
+      }
+    });
   }
 
   public showSettings(): void {
@@ -613,6 +620,14 @@ export class GarageBillSettingsViews {
         fn: () => {
           s.fpsMode = s.fpsMode === 'auto' ? '30' : s.fpsMode === '30' ? '60' : 'auto';
           this.applyAndSaveSettings();
+        },
+      },
+      {
+        title: '驾驶视角模式',
+        stateText: this.isFirstPersonView ? '第一人称' : '第三人称',
+        active: this.isFirstPersonView,
+        fn: () => {
+          EventMgr.emit('camera:toggle_view', undefined);
         },
       },
     ];

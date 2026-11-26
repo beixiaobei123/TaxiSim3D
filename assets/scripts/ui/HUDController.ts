@@ -7,6 +7,7 @@ import { TutorialMgr } from '../data/TutorialMgr';
 import { CarController } from '../gameplay/CarController';
 import { CityNavMgr } from '../gameplay/CityNavMgr';
 import { OrderMgr } from '../gameplay/OrderMgr';
+import { CockpitOverlay } from './CockpitOverlay';
 import {
   createBadge,
   createLabelNode,
@@ -120,6 +121,12 @@ export class HUDController extends Component {
   private readonly tmpCamPos = new Vec3();
   private readonly tmpDiff = new Vec3();
 
+  // 第一人称驾驶舱与视角切换
+  private cockpit!: CockpitOverlay;
+  private viewToggleLabel!: Label;
+  private viewMode: 'third' | 'first' = 'third';
+  private thirdPersonNodes: Node[] = [];
+
   init(carCtrl: CarController, navMgr: CityNavMgr, mainCam: Camera | null = null): void {
     this.carCtrl = carCtrl;
     this.navMgr = navMgr;
@@ -151,6 +158,25 @@ export class HUDController extends Component {
       tagNode.active = false;
       this.worldTagPool.push({ node: tagNode, bg: tagNode, label: lbl, lastKey: '' });
     }
+
+    // 0b. 第一人称驾驶舱 UI 层（置于 3D 悬浮标签之上，顶部通用栏之下）
+    this.cockpit = new CockpitOverlay(
+      this.node,
+      (dir) => {
+        this.leftPressed = dir === -1;
+        this.rightPressed = dir === 1;
+        this.pushTouchInputs();
+      },
+      (down) => {
+        this.gasPressed = down;
+        this.pushTouchInputs();
+      },
+      (down) => {
+        this.brakePressed = down;
+        OrderMgr.setInputBraking(down);
+        this.pushTouchInputs();
+      }
+    );
 
     // 1. 左上：金币 + 日程 + 电量 + 车损 (x 2%-26%, y 2%-13.5%)
     const topLeft = createPercentNode('HUD_TopLeft', this.node, HUD_LAYOUT.topLeftStatus);
@@ -334,7 +360,14 @@ export class HUDController extends Component {
     });
     this.navDistLabel.node.setPosition(6, 0, 0);
 
-    // 4. 右上：暂停 / 设置 (x 88%-98%, y 2%-11%)
+    // 4. 右上：视角切换 + 暂停 / 设置
+    const viewBtn = createPercentNode('HUD_ViewToggle', this.node, { xPct: 74, yPct: 2, wPct: 13, hPct: 9 });
+    const vtRes = makeButton(viewBtn, '#1565C0', '视角：第三人称', 13, () => {
+      AudioMgr.playSfx('click');
+      EventMgr.emit('camera:toggle_view', undefined);
+    }, UI_COLORS.cyanBright, { radius: 12 });
+    this.viewToggleLabel = vtRes.label;
+
     const pauseBtn = createPercentNode('HUD_Pause', this.node, HUD_LAYOUT.pauseBtn);
     const pbUi = pauseBtn.getComponent(UITransform)!;
     makeButton(pauseBtn, '#243444', '   暂停/设置', 14, () => {
@@ -519,8 +552,8 @@ export class HUDController extends Component {
     });
     this.pedBubbleBox.active = false;
 
-    // 11. 前方路口红绿灯实时提示卡（位于右上小地图左侧空白区，接近路口 52m 内自动亮起）
-    this.signalBox = createPercentNode('HUD_SignalAid', this.node, { xPct: 64.5, yPct: 14, wPct: 17.5, hPct: 9 });
+    // 11. 前方路口红绿灯实时提示卡（在第三/第一视角下均处于顶部右侧空隙）
+    this.signalBox = createPercentNode('HUD_SignalAid', this.node, { xPct: 62.5, yPct: 14, wPct: 16, hPct: 9 });
     const sigUi = this.signalBox.getComponent(UITransform)!;
     drawStyledPanel(this.signalBox, {
       fillHex: UI_COLORS.bgPanel,
@@ -546,6 +579,32 @@ export class HUDController extends Component {
     });
     this.signalStateLabel.node.setPosition(34, -9, 0);
     this.signalBox.active = false;
+
+    // 收集第三人称专属 HUD 控件，切换第一视角时整体隐藏让位给驾驶舱
+    const names = [
+      'HUD_PassengerBar',
+      'HUD_NavInfo',
+      'HUD_Minimap',
+      'HUD_MinimapLegend',
+      'HUD_Speedometer',
+      'HUD_BtnLeft',
+      'HUD_BtnRight',
+      'HUD_BtnGas',
+      'HUD_BtnBrake',
+    ];
+    this.thirdPersonNodes = names
+      .map((n) => this.node.getChildByName(n))
+      .filter((n): n is Node => n !== null);
+  }
+
+  private applyViewModeUI(mode: 'third' | 'first'): void {
+    this.viewMode = mode;
+    const isFirst = mode === 'first';
+    this.viewToggleLabel.string = isFirst ? '视角：第一人称' : '视角：第三人称';
+    for (const n of this.thirdPersonNodes) {
+      n.active = !isFirst;
+    }
+    this.cockpit.root.active = isFirst;
   }
 
   private setHoldVisual(node: Node, down: boolean): void {
@@ -625,6 +684,12 @@ export class HUDController extends Component {
         ratio,
         overspeed ? UI_COLORS.red : ev.isReversing ? UI_COLORS.gold : UI_COLORS.cyanBright
       );
+
+      this.cockpit.updateSpeedAndBattery(ev.speed, ev.isReversing, ev.inSpeedLimitZone, ev.speedLimit);
+    });
+
+    EventMgr.on('camera:view_mode_changed', (ev) => {
+      this.applyViewModeUI(ev.mode);
     });
 
     EventMgr.on('car:position_updated', (ev) => {
@@ -635,6 +700,11 @@ export class HUDController extends Component {
         const d = Math.round(Math.hypot(this.targetX - ev.x, this.targetZ - ev.z));
         const prefix = this.targetName ? `${this.targetName} · ` : '';
         this.navDistLabel.string = `${prefix}距目标 ${d} m`;
+        if (OrderMgr.orderState !== 'DRIVING') {
+          this.cockpit.updateOrderAndRule(d, this.targetName);
+        }
+      } else if (OrderMgr.orderState === 'IDLE') {
+        this.cockpit.updateOrderAndRule(null, '');
       }
     });
 
@@ -657,6 +727,7 @@ export class HUDController extends Component {
         this.drawNavDot(UI_COLORS.cyanBright);
       }
       this.navDistLabel.string = `${this.targetName} · ${Math.round(ev.remainingMeters)} m`;
+      this.cockpit.updateOrderAndRule(ev.remainingMeters, this.targetName);
     });
 
     EventMgr.on('order:state_changed', (ev) => {
@@ -703,6 +774,9 @@ export class HUDController extends Component {
 
     EventMgr.on('order:dialogue_bubble', (ev) => {
       this.bubbleLabel.string = `${ev.speaker}：“${ev.text}”`;
+      if (this.viewMode === 'first') {
+        this.cockpit.showDialogue(ev.speaker, ev.text);
+      }
     });
 
     EventMgr.on('order:rule_progress', (ev) => {
@@ -716,6 +790,9 @@ export class HUDController extends Component {
         this.cargoIconNode.active = true;
         drawCargoIcon(this.cargoIconG, 20, ev.warning);
       }
+
+      const dist = this.hasNavTarget ? Math.round(Math.hypot(this.targetX - this.playerX, this.targetZ - this.playerZ)) : null;
+      this.cockpit.updateOrderAndRule(dist, this.targetName, `${ev.label} ${ev.extraText ?? ''}`, ratio, ev.warning);
     });
 
     EventMgr.on('traffic:pedestrian_bubble', (ev) => {
@@ -812,7 +889,22 @@ export class HUDController extends Component {
       this.batteryLabel.color = hexColor(UI_COLORS.textPrimary);
     }
 
-    this.drawMinimap();
+    if (this.viewMode === 'first' && this.carCtrl && this.navMgr) {
+      this.cockpit.tick(
+        dt,
+        this.carCtrl,
+        this.navMgr,
+        this.playerX,
+        this.playerZ,
+        this.playerYawDeg,
+        this.hasNavTarget,
+        this.targetX,
+        this.targetZ,
+        this.targetKind
+      );
+    } else {
+      this.drawMinimap();
+    }
     this.updateApproachSignalAid();
     this.updateWorldFloatingLabels();
   }

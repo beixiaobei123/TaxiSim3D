@@ -11,12 +11,13 @@ export type SfxId =
   | 'charge'
   | 'wash'
   | 'click'
-  | 'violation';
+  | 'violation'
+  | 'horn';
 
 interface ToneSpec {
   freqs: number[];
   duration: number;
-  type: 'sine' | 'triangle' | 'square';
+  type: 'sine' | 'triangle' | 'square' | 'sawtooth';
 }
 
 const SFX_TONE_FALLBACKS: Record<SfxId, ToneSpec> = {
@@ -31,6 +32,7 @@ const SFX_TONE_FALLBACKS: Record<SfxId, ToneSpec> = {
   wash: { freqs: [587, 784, 880], duration: 0.11, type: 'sine' },
   click: { freqs: [620], duration: 0.04, type: 'triangle' },
   violation: { freqs: [310, 230], duration: 0.15, type: 'square' },
+  horn: { freqs: [370, 466], duration: 0.14, type: 'sawtooth' },
 };
 
 /**

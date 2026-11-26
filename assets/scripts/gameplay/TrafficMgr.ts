@@ -124,6 +124,10 @@ export class TrafficMgr extends Component {
     return this.signalPhase;
   }
 
+  getActiveTrafficCars(): ReadonlyArray<{ x: number; z: number; yawDeg: number }> {
+    return this.cars;
+  }
+
   isAxisGreen(axis: 'NS' | 'EW'): boolean {
     return axis === 'NS' ? this.signalPhase === 'NS_GREEN' : this.signalPhase === 'EW_GREEN';
   }
